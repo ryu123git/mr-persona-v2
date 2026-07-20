@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理画面 — MR面談履歴</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:#f7f8fa;color:#1a1d26;font-size:14px;height:100vh;display:flex;flex-direction:column}
+.hd{background:#1a1d26;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hd h1{font-size:15px;font-weight:700}
+.hd span{font-size:11px;color:#b0b7c3}
+.stats{background:#111827;color:#fff;padding:6px 20px;display:flex;gap:20px;font-size:12px;flex-shrink:0}
+.sv{font-weight:700;color:#93c5fd;margin-left:4px}
+.body{display:grid;grid-template-columns:360px 1fr;flex:1;overflow:hidden}
+.sl{border-right:1px solid #dde0e6;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.slh{padding:10px 16px;border-bottom:1px solid #dde0e6;font-size:12px;font-weight:700;color:#717a8c;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.rb{padding:4px 10px;border:1px solid #dde0e6;background:#fff;color:#3c4252;border-radius:6px;font-size:11px;cursor:pointer}
+.si-list{overflow-y:auto;flex:1}
+.si{padding:11px 16px;border-bottom:1px solid #eef0f3;cursor:pointer;transition:background .12s}
+.si:hover{background:#f7f8fa}
+.si.ac{background:#e8f1fb;border-left:3px solid #1a6fc4}
+.sn{font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.sm{font-size:11px;color:#717a8c;margin-top:2px;display:flex;gap:8px}
+.sc{font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;color:#fff}
+.sc-h{background:#1a8a5a}.sc-m{background:#c47a00}.sc-l{background:#c42b2b}.sc-n{background:#b0b7c3}
+.detail{display:flex;flex-direction:column;overflow:hidden}
+.dh{padding:11px 16px;border-bottom:1px solid #dde0e6;background:#fff;display:none;flex-shrink:0;justify-content:space-between;align-items:center}
+.dn{font-weight:700;font-size:14px}
+.dm{font-size:11px;color:#717a8c;margin-top:2px}
+.db{padding:5px 12px;border:1px solid #c42b2b;background:#fff;color:#c42b2b;border-radius:6px;font-size:12px;cursor:pointer}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f7f8fa}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:#b0b7c3;font-size:13px}
+.turn{display:flex;gap:8px;max-width:80%}
+.turn.mr{align-self:flex-end;flex-direction:row-reverse}
+.turn.dr{align-self:flex-start}
+.ta{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.turn.mr .ta{background:#1a8a5a}
+.turn.dr .ta{background:linear-gradient(135deg,#2d5a8e,#4a7faa)}
+.tb{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.turn.mr .tb{background:#1a6fc4;color:#fff;border-radius:12px 4px 12px 12px}
+.turn.dr .tb{background:#fff;border:1px solid #dde0e6;border-radius:4px 12px 12px 12px}
+.tt{font-size:10px;color:#b0b7c3;margin-top:3px}
+.turn.mr .tt{text-align:right}
+@media(max-width:600px){.body{grid-template-columns:1fr}.detail{display:none}}
+</style>
+</head>
+<body>
+<div class="hd"><h1>📊 MR面談履歴管理</h1><span id="upd"></span></div>
+<div class="stats" id="stats"></div>
+<div class="body">
+  <div class="sl">
+    <div class="slh"><span>面談一覧</span><button class="rb" onclick="load()">🔄 更新</button></div>
+    <div class="si-list" id="sil"></div>
+  </div>
+  <div class="detail" id="detail">
+    <div class="dh" id="dh">
+      <div><div class="dn" id="dn"></div><div class="dm" id="dm"></div></div>
+      <button class="db" id="ddb">🗑️ 削除</button>
+    </div>
+    <div class="chat" id="chat"><div class="empty">← 左から面談を選択してください</div></div>
+  </div>
+</div>
+<script>
+let cur='';
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function fmt(d){const x=new Date(d);return x.getFullYear()+'/'+(x.getMonth()+1)+'/'+x.getDate()+' '+x.getHours()+':'+String(x.getMinutes()).padStart(2,'0');}
+
+async function load(){
+  const r=await fetch('/api/sessions');
+  const d=await r.json();
+  const list=d.sessions||[];
+  document.getElementById('upd').textContent='更新: '+new Date().toLocaleTimeString('ja-JP');
+  const scored=list.filter(s=>s.score);
+  const avg=scored.length?Math.round(scored.reduce((a,s)=>a+s.score,0)/scored.length):0;
+  document.getElementById('stats').innerHTML=
+    '総面談数<span class="sv">'+list.length+'件</span>'+
+    '採点済み<span class="sv">'+scored.length+'件</span>'+
+    '平均スコア<span class="sv">'+(avg||'—')+(avg?'点':'')+'</span>';
+  const el=document.getElementById('sil');
+  if(!list.length){el.innerHTML='<div style="padding:20px;text-align:center;color:#b0b7c3">面談データがありません</div>';return;}
+  el.innerHTML=list.map(s=>{
+    const sc=s.score,cls=!sc?'sc-n':sc>=80?'sc-h':sc>=60?'sc-m':'sc-l';
+    return '<div class="si'+(s.id===cur?' ac':'')+'" onclick="detail(\''+s.id+'\')">'+
+      '<div class="sn"><span>🧑‍💼 '+esc(s.name)+'</span><span class="sc '+cls+'">'+(sc?sc+'点':'未採点')+'</span></div>'+
+      '<div class="sm"><span>💬 '+s.turns+'発言</span><span>🕐 '+fmt(s.updatedAt)+'</span></div></div>';
+  }).join('');
+}
+
+async function detail(id){
+  cur=id;
+  const r=await fetch('/api/sessions/'+id);
+  const s=await r.json();
+  document.getElementById('dh').style.display='flex';
+  document.getElementById('dn').textContent='🧑‍💼 '+s.name;
+  document.getElementById('dm').textContent='開始: '+fmt(s.startedAt)+(s.score?' ／ スコア: '+s.score+'点':'');
+  document.getElementById('ddb').onclick=()=>del(id);
+  const chat=document.getElementById('chat');
+  if(!s.turns||!s.turns.length){chat.innerHTML='<div class="empty">発言がありません</div>';load();return;}
+  chat.innerHTML=s.turns.map(t=>{
+    const isMr=t.role==='mr',tm=new Date(t.time),ts=tm.getHours()+':'+String(tm.getMinutes()).padStart(2,'0');
+    return '<div class="turn '+(isMr?'mr':'dr')+'">'+
+      '<div class="ta">'+(isMr?'🧑‍💼':'👨‍⚕️')+'</div>'+
+      '<div><div class="tb">'+esc(t.text)+'</div><div class="tt">'+ts+'</div></div></div>';
+  }).join('');
+  chat.scrollTop=chat.scrollHeight;
+  load();
+}
+
+async function del(id){
+  if(!confirm('この面談履歴を削除しますか？'))return;
+  await fetch('/api/sessions/'+id,{method:'DELETE'});
+  cur=''; document.getElementById('dh').style.display='none';
+  document.getElementById('chat').innerHTML='<div class="empty">← 左から面談を選択してください</div>';
+  load();
+}
+
+load();
+setInterval(load,30000);
+</script>
+</body>
+</html>

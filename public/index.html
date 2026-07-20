@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>AIペルソナ医師 — MR面談練習</title>
+<style>
+:root{--blue:#1a6fc4;--blue-lt:#e8f1fb;--blue-dk:#0d4a8a;--green:#1a8a5a;--green-lt:#e6f5ee;--red:#c42b2b;--purple:#6b4fcc;--purple-lt:#f0ecfb;--gray-0:#fff;--gray-1:#f7f8fa;--gray-3:#dde0e6;--gray-4:#b0b7c3;--gray-5:#717a8c;--gray-6:#3c4252;--gray-7:#1a1d26;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:var(--gray-1);color:var(--gray-7);font-size:14px;line-height:1.6;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+/* HEADER */
+.hd{background:#fff;border-bottom:1px solid var(--gray-3);padding:10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);flex-shrink:0}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#2d5a8e,#4a7faa);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.di{flex:1;min-width:0}
+.dn{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nb{font-size:11px;background:var(--green-lt);color:var(--green);border:1px solid #9FE1CB;border-radius:20px;padding:1px 8px;font-weight:600;cursor:pointer}
+.ds{font-size:11px;color:var(--gray-5);display:flex;align-items:center;gap:4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.hb{display:flex;gap:6px;flex-shrink:0}
+.be{padding:6px 14px;border:none;background:var(--red);color:#fff;border-radius:var(--r);font-size:12px;font-weight:700;cursor:pointer}
+.br{padding:6px 12px;border:1px solid var(--gray-3);background:#fff;color:var(--gray-6);border-radius:var(--r);font-size:12px;cursor:pointer}
+/* CHAT */
+.ca{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.intro{text-align:center;padding:24px 16px;color:var(--gray-5)}
+.intro-icon{font-size:48px;margin-bottom:10px}
+.intro h2{font-size:16px;font-weight:700;color:var(--gray-6);margin-bottom:6px}
+.intro p{font-size:13px;line-height:1.7}
+.tips{display:flex;flex-direction:column;gap:6px;margin-top:14px;text-align:left}
+.tip{background:#fff;border:1px solid var(--gray-3);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--gray-6);display:flex;align-items:flex-start;gap:8px}
+.msg{display:flex;gap:10px;max-width:85%;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.dr{align-self:flex-start}
+.msg.mr{align-self:flex-end;flex-direction:row-reverse}
+.ma{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-top:2px}
+.msg.dr .ma{background:linear-gradient(135deg,#2d5a8e,#4a7faa)}
+.msg.mr .ma{background:var(--green)}
+.mb{padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.msg.dr .mb{background:#fff;border:1px solid var(--gray-3);border-radius:4px 14px 14px 14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.msg.mr .mb{background:var(--blue);color:#fff;border-radius:14px 4px 14px 14px}
+.mt{font-size:10px;color:var(--gray-4);margin-top:4px;padding:0 4px}
+.msg.mr .mt{text-align:right}
+.typing{display:none;align-self:flex-start}
+.typing.show{display:flex}
+.td{display:flex;gap:4px;padding:12px 16px;background:#fff;border:1px solid var(--gray-3);border-radius:4px 14px 14px 14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.td span{width:7px;height:7px;border-radius:50%;background:var(--gray-4);animation:bo .9s ease infinite}
+.td span:nth-child(2){animation-delay:.15s}
+.td span:nth-child(3){animation-delay:.3s}
+@keyframes bo{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+/* INPUT */
+.ia{background:#fff;border-top:1px solid var(--gray-3);padding:10px 12px;flex-shrink:0}
+.fp{margin-bottom:8px;display:none}
+.fp.show{display:flex}
+.fpv{background:var(--blue-lt);border:1px dashed var(--blue);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--blue);width:100%}
+.fpv img{max-height:50px;border-radius:4px}
+.frm{margin-left:auto;cursor:pointer;color:var(--gray-4);font-size:18px;line-height:1}
+.ir{display:flex;align-items:flex-end;gap:8px}
+.ib{flex:1;min-height:40px;max-height:120px;padding:9px 12px;border:1px solid var(--gray-3);border-radius:var(--r);background:#fff;color:var(--gray-7);font-size:14px;font-family:inherit;resize:none;line-height:1.5;transition:border-color .15s}
+.ib:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,111,196,.1)}
+.bi{width:40px;height:40px;border-radius:var(--r);border:1px solid var(--gray-3);background:#fff;color:var(--gray-5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bi:hover{background:var(--gray-1)}
+.bi.mic{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+.bi.mic.rec{background:var(--red);border-color:var(--red);color:#fff;animation:pu 1s ease-in-out infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.6}}
+.bs{width:40px;height:40px;border-radius:var(--r);border:none;background:var(--blue);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bs:hover{background:var(--blue-dk)}
+.bs:disabled{background:var(--gray-3);cursor:not-allowed}
+.ih{font-size:11px;color:var(--gray-4);margin-top:5px;text-align:center}
+/* NAME MODAL */
+.no{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:flex;align-items:center;justify-content:center}
+.nm{background:#fff;border-radius:18px;padding:30px 28px 24px;width:320px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.nm-icon{font-size:44px;margin-bottom:10px}
+.nm h2{font-size:17px;font-weight:700;margin-bottom:6px}
+.nm p{font-size:12px;color:var(--gray-5);margin-bottom:18px;line-height:1.65}
+.nm input{width:100%;height:44px;padding:0 14px;border:1.5px solid var(--gray-3);border-radius:10px;font-size:16px;font-family:inherit;margin-bottom:14px;text-align:center}
+.nm input:focus{outline:none;border-color:var(--blue)}
+.nm button{width:100%;height:44px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- MR名入力 -->
+<div class="no" id="no">
+  <div class="nm">
+    <div class="nm-icon">🧑‍💼</div>
+    <h2>面談を始める前に</h2>
+    <p>あなたのお名前（MR名）を入力してください。<br>管理者が面談履歴を確認する際に使われます。</p>
+    <input type="text" id="ni" placeholder="例：田中 MR" maxlength="20" onkeydown="if(event.key==='Enter')start()">
+    <button onclick="start()">面談を開始する →</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hd">
+  <div class="av">👨‍⚕️</div>
+  <div class="di">
+    <div class="dn">ペルソナ医師（精神科）<span class="nb" id="nb" onclick="changeName()"></span></div>
+    <div class="ds"><span class="dot"></span>面談中 — ザズベイ（ズラノロン）</div>
+  </div>
+  <div class="hb">
+    <button class="br" onclick="reset()">🔄 最初から</button>
+    <button class="be" onclick="endChat()">🏁 面談終了・採点</button>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="ca" id="ca">
+  <div class="intro" id="intro">
+    <div class="intro-icon">👨‍⚕️</div>
+    <h2>AIペルソナ医師 — MR面談練習</h2>
+    <p>63歳、精神科クリニック院長。<br>新薬に慎重な医師に、ザズベイを正しく提案してみましょう。</p>
+    <div class="tips">
+      <div class="tip">🎤 <span>マイクボタンで音声入力できます。</span></div>
+      <div class="tip">📎 <span>資材（画像・PDF）を添付すると医師が評価します。</span></div>
+      <div class="tip">🏁 <span>「面談終了・採点」で100点満点のフィードバックが出ます。</span></div>
+    </div>
+  </div>
+  <div class="msg dr typing" id="ty">
+    <div class="ma">👨‍⚕️</div>
+    <div class="td"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- INPUT -->
+<div class="ia">
+  <div class="fp" id="fp"></div>
+  <div class="ir">
+    <label class="bi" style="cursor:pointer" title="資材添付">📎<input type="file" id="fi" accept="image/*,application/pdf" style="display:none" onchange="onFile(this)"></label>
+    <textarea class="ib" id="ib" rows="1" placeholder="例：先生、本日はザズベイの作用機序についてご説明させてください" onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+    <button class="bi mic" id="mic" onclick="toggleMic()">🎤</button>
+    <button class="bs" id="sb" onclick="send()">➤</button>
+  </div>
+  <div class="ih">音声入力対応 ｜ 資材添付可 ｜ Enter で送信</div>
+</div>
+
+<script>
+let hist=[],rec=null,file=null,ftype=null,isRec=false,mrName='',sid='';
+
+function start(){
+  const v=document.getElementById('ni').value.trim();
+  mrName=v||'匿名MR'; sid=crypto.randomUUID();
+  document.getElementById('no').style.display='none';
+  document.getElementById('nb').textContent='🧑‍💼 '+mrName;
+}
+function changeName(){ const n=prompt('MR名を変更：',mrName); if(n!==null){mrName=n.trim()||'匿名MR';document.getElementById('nb').textContent='🧑‍💼 '+mrName;} }
+function resize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+function onFile(inp){
+  const f=inp.files[0]; if(!f) return;
+  file=f; ftype=f.type.startsWith('image/')?'image':'pdf';
+  const fp=document.getElementById('fp'); fp.classList.add('show');
+  const url=ftype==='image'?URL.createObjectURL(f):'';
+  fp.innerHTML='<div class="fpv">'+(url?'<img src="'+url+'">':'📄 ')+f.name+'<span class="frm" onclick="clearFile()">✕</span></div>';
+}
+function clearFile(){ file=null; ftype=null; document.getElementById('fi').value=''; const fp=document.getElementById('fp'); fp.classList.remove('show'); fp.innerHTML=''; }
+function onKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Chrome または Safari をご利用ください');return;}
+  if(isRec){rec.stop();return;}
+  rec=new SR(); rec.lang='ja-JP'; rec.interimResults=true; rec.continuous=false;
+  const btn=document.getElementById('mic'),box=document.getElementById('ib');
+  btn.classList.add('rec'); btn.textContent='⏹️'; isRec=true;
+  const orig=box.value;
+  rec.onresult=e=>{let i='',f='';for(let j=e.resultIndex;j<e.results.length;j++){const t=e.results[j][0].transcript;e.results[j].isFinal?f+=t:i+=t;}box.value=(orig?orig+'\n':'')+(f||i);resize(box);};
+  rec.onend=()=>{btn.classList.remove('rec');btn.textContent='🎤';isRec=false;rec=null;};
+  rec.onerror=e=>{btn.classList.remove('rec');btn.textContent='🎤';isRec=false;rec=null;if(e.error!=='aborted')alert('音声エラー: '+e.error);};
+  rec.start();
+}
+function addMsg(role,text,imgUrl){
+  document.getElementById('intro').style.display='none';
+  const ca=document.getElementById('ca'),ty=document.getElementById('ty');
+  const now=new Date(),t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const isMr=role==='mr',d=document.createElement('div');
+  d.className='msg '+(isMr?'mr':'dr');
+  const img=imgUrl?'<img src="'+imgUrl+'" style="max-width:200px;border-radius:8px;margin-top:6px;display:block">':'';
+  d.innerHTML='<div class="ma">'+(isMr?'🧑‍💼':'👨‍⚕️')+'</div><div><div class="mb">'+img+esc(text)+'</div><div class="mt">'+t+'</div></div>';
+  ca.insertBefore(d,ty); ca.scrollTop=ca.scrollHeight;
+}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function showTyping(){document.getElementById('ty').classList.add('show');document.getElementById('ca').scrollTop=9999;}
+function hideTyping(){document.getElementById('ty').classList.remove('show');}
+
+async function send(ft){
+  const box=document.getElementById('ib');
+  const text=ft||box.value.trim();
+  const hasFile=!!file;
+  if(!text&&!hasFile) return;
+  const imgUrl=hasFile&&ftype==='image'?URL.createObjectURL(file):null;
+  addMsg('mr',text||(hasFile?'（資材を添付しました）':''),imgUrl);
+  if(text) hist.push({role:'user',content:[{type:'text',text}]});
+  box.value=''; resize(box);
+  document.getElementById('sb').disabled=true;
+  showTyping();
+  const fd=new FormData();
+  fd.append('message',text||'');
+  fd.append('history',JSON.stringify(hist.slice(0,-1)));
+  fd.append('sid',sid); fd.append('name',mrName);
+  if(file) fd.append('file',file);
+  clearFile();
+  try{
+    const r=await fetch('/api/chat',{method:'POST',body:fd});
+    const d=await r.json(); hideTyping();
+    if(!r.ok||!d.success) throw new Error(d.error||'エラー');
+    hist.push({role:'assistant',content:[{type:'text',text:d.reply}]});
+    addMsg('doctor',d.reply);
+  }catch(e){hideTyping();addMsg('doctor','エラーが発生しました。\n'+e.message);}
+  document.getElementById('sb').disabled=false;
+}
+function endChat(){
+  if(!hist.length){alert('まず面談を始めてください。');return;}
+  if(!confirm('面談を終了して採点しますか？'))return;
+  send('面談終了。採点とフィードバックをお願いします。');
+}
+function reset(){
+  if(hist.length>0&&!confirm('面談をリセットしますか？'))return;
+  hist=[]; sid=crypto.randomUUID(); clearFile();
+  const ca=document.getElementById('ca');
+  Array.from(ca.children).forEach(c=>{if(c.id!=='intro'&&c.id!=='ty')c.remove();});
+  document.getElementById('intro').style.display='';
+  document.getElementById('ib').value='';
+}
+</script>
+</body>
+</html>
